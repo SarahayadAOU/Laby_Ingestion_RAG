@@ -1,0 +1,373 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70/"
+     xml:base="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70/"
+     xmlns:owl="http://www.w3.org/2002/07/owl#"
+     xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+     xmlns:xml="http://www.w3.org/XML/1998/namespace"
+     xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+     xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#">
+    <owl:Ontology rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70"/>
+    
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Object Properties
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#comparedTo -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#comparedTo">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#InhibitionIndex"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#NormativeThreshold"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#hasChild -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#hasChild">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#TestSession"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Child"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#hasErrorMeasure -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#hasErrorMeasure">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#MazeResult"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#ErrorMeasure"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#hasIndex -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#hasIndex">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#MazeResult"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#CompositeIndex"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#hasProfile -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#hasProfile">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#TestSession"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#ClinicalProfile"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#hasResult -->
+
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#hasResult">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#MazeResult"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#TestSession"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#ClinicalProfile"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#MazeResult"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Classes
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#AeratedMaze -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#AeratedMaze">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Maze"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Agegroup -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Agegroup"/>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#AngularMAze -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#AngularMAze">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Maze"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#BranchingMAze -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#BranchingMAze">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Maze"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Child -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Child"/>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#CircularMaze -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#CircularMaze">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Maze"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#ClinicalProfile -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#ClinicalProfile"/>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#CompactMaze -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#CompactMaze">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Maze"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#CompositeIndex -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#CompositeIndex"/>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#DP -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#DP">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#ErrorMeasure"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#DelayAversionIndex -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#DelayAversionIndex">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#CompositeIndex"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#ErrorMeasure -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#ErrorMeasure"/>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Examiner -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Examiner"/>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Female -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Female">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Sex"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#GeneralErrorIndex -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#GeneralErrorIndex">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#CompositeIndex"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#ImpulsivityProfile -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#ImpulsivityProfile">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#ClinicalProfile"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#InhibitionDeficitProfile -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#InhibitionDeficitProfile">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#ClinicalProfile"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#InhibitionIndex -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#InhibitionIndex">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#CompositeIndex"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#LC -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#LC">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#ErrorMeasure"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#MAle -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#MAle">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Sex"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#MD -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#MD">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#ErrorMeasure"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Maze -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Maze"/>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#MazeResult -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#MazeResult"/>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#MixedProfile -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#MixedProfile">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#ClinicalProfile"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#MotorControlDeficiteProfile -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#MotorControlDeficiteProfile">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#ClinicalProfile"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#NegativePrimingMAze -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#NegativePrimingMAze">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Maze"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#NormalProfile -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#NormalProfile">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#ClinicalProfile"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#NormativeThreshold -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#NormativeThreshold"/>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Older_8-12 -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Older_8-12">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Agegroup"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#PlanningDeficitProfile -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#PlanningDeficitProfile">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#ClinicalProfile"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#ScreeningVersion_6_mazez -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#ScreeningVersion_6_mazez">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#TestVersion"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Sex -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Sex"/>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#SimpleMaze -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#SimpleMaze">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Maze"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#StandardVersion_9_mazes -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#StandardVersion_9_mazes">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#TestVersion"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#TT -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#TT">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#ErrorMeasure"/>
+    </owl:Class>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#TestSession -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#TestSession"/>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#TestVersion -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#TestVersion"/>
+    
+
+
+    <!-- http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Young_5-7 -->
+
+    <owl:Class rdf:about="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Young_5-7">
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/aoustaff3/ontologies/2026/3/untitled-ontology-70#Agegroup"/>
+    </owl:Class>
+</rdf:RDF>
+
+
+
+<!-- Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi -->
+

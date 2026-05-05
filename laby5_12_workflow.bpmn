@@ -1,0 +1,829 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================================
+  BPMN 2.0 Process Model – Laby 5-12 Psychomotor Expert Interpretation Workflow
+  ============================================================================
+  Description:
+    This BPMN model formalises the step-by-step workflow performed by a
+    psychomotor therapist when interpreting the results of the Laby 5-12
+    maze test for a child aged 5-12 years.
+
+    The workflow covers:
+      1. Patient intake and context collection
+      2. Selection of the appropriate test version
+      3. Per-maze raw score collection (LC, MD, DP, TT)
+      4. Computation of composite indices (General, Delay-Aversion, Inhibition)
+      5. Normative comparison (age- and sex-stratified)
+      6. Clinical profile determination (SWRL-based decision logic)
+      7. Interpretation formulation and report generation
+      8. Recommendation and follow-up planning
+
+    This model is the BPMN knowledge source for the enriched RAG ingestion
+    pipeline. Each task and gateway is chunked and linked to ontology classes
+    and manual sections.
+
+  Author: RAG Enrichment System – Laby 5-12 Case Study
+  Version: 1.0
+  ============================================================================
+-->
+<definitions
+    xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+    xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+    xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+    xmlns:laby="http://www.laby5-12.org/ontology#"
+    targetNamespace="http://www.laby5-12.org/bpmn"
+    id="Laby5-12_Interpretation_Process">
+
+  <!-- ======================================================================
+       PROCESS: Psychomotor Expert Interpretation of Laby 5-12 Results
+       ====================================================================== -->
+  <process id="proc_laby_interpretation"
+           name="Laby 5-12 – Psychomotor Expert Interpretation Workflow"
+           isExecutable="false">
+
+    <!-- ── Semantic annotations linking to ontology ── -->
+    <documentation>
+      This process models the complete clinical workflow of a psychomotor
+      therapist interpreting Laby 5-12 maze results. It maps to the following
+      ontology classes: laby:TestSession, laby:Child, laby:MazeResult,
+      laby:LC_Measure, laby:MD_Measure, laby:DP_Measure, laby:TT_Measure,
+      laby:GeneralErrorIndex, laby:DelayAversionIndex, laby:InhibitionIndex,
+      laby:NormativeThreshold, laby:ClinicalProfile, laby:TherapistInterpretation.
+    </documentation>
+
+    <!-- ================================================================
+         LANE SET – Roles in the interpretation workflow
+         ================================================================ -->
+    <laneSet id="ls_01">
+
+      <lane id="lane_therapist" name="Psychomotor Therapist">
+        <flowNodeRef>start_event</flowNodeRef>
+        <flowNodeRef>task_collect_child_info</flowNodeRef>
+        <flowNodeRef>gw_determine_version</flowNodeRef>
+        <flowNodeRef>task_select_screening</flowNodeRef>
+        <flowNodeRef>task_select_standard</flowNodeRef>
+        <flowNodeRef>task_administer_example</flowNodeRef>
+        <flowNodeRef>task_loop_mazes</flowNodeRef>
+        <flowNodeRef>task_record_lc</flowNodeRef>
+        <flowNodeRef>task_record_md</flowNodeRef>
+        <flowNodeRef>task_record_dp</flowNodeRef>
+        <flowNodeRef>task_record_tt</flowNodeRef>
+        <flowNodeRef>task_compute_indices</flowNodeRef>
+        <flowNodeRef>task_compare_norms</flowNodeRef>
+        <flowNodeRef>gw_general_index_above_norm</flowNodeRef>
+        <flowNodeRef>gw_delay_aversion_above_norm</flowNodeRef>
+        <flowNodeRef>gw_inhibition_above_norm</flowNodeRef>
+        <flowNodeRef>task_flag_impulsivity</flowNodeRef>
+        <flowNodeRef>task_flag_planning_deficit</flowNodeRef>
+        <flowNodeRef>task_flag_inhibition_deficit</flowNodeRef>
+        <flowNodeRef>gw_multiple_profiles</flowNodeRef>
+        <flowNodeRef>task_assign_mixed_profile</flowNodeRef>
+        <flowNodeRef>task_assign_single_profile</flowNodeRef>
+        <flowNodeRef>task_assign_normal_profile</flowNodeRef>
+        <flowNodeRef>task_formulate_interpretation</flowNodeRef>
+        <flowNodeRef>task_generate_report</flowNodeRef>
+        <flowNodeRef>task_recommend_action</flowNodeRef>
+        <flowNodeRef>end_event</flowNodeRef>
+      </lane>
+
+    </laneSet>
+
+    <!-- ================================================================
+         START EVENT
+         ================================================================ -->
+    <startEvent id="start_event"
+                name="Receive Laby 5-12 Assessment Request">
+      <documentation>
+        Trigger: A child (aged 5-12) is referred for psychomotor assessment.
+        The therapist receives the referral and prepares the test materials.
+        Ontology link: laby:TestSession creation.
+        Manual ref: Section "Conditions de passation du test".
+      </documentation>
+      <outgoing>sf_start_to_collect</outgoing>
+    </startEvent>
+
+    <!-- ================================================================
+         TASK 1 – Collect Child Information
+         ================================================================ -->
+    <task id="task_collect_child_info"
+          name="T1: Collect Child Information"
+          laby:ontologyClass="laby:Child">
+      <documentation>
+        Input: Referral form, child's birth date, sex, clinical history.
+        Output: Child profile (age in months, sex, AgeGroup assignment).
+
+        Key data collected:
+        - Age (years + months) → determines AgeGroup (5-7 or 8-12)
+        - Sex (Female/Male) → required for normative comparison
+        - Reason for referral (ADHD suspicion, learning difficulties, motor issues)
+        - Previous assessments if any
+
+        Ontology: laby:Child, laby:ageInMonths, laby:hasSex, laby:belongsToAgeGroup
+        Manual ref: Section "Population" – age range 5y0m to 12y11m.
+      </documentation>
+      <incoming>sf_start_to_collect</incoming>
+      <outgoing>sf_collect_to_version_gw</outgoing>
+    </task>
+
+    <!-- ================================================================
+         GATEWAY 1 – Determine Test Version
+         ================================================================ -->
+    <exclusiveGateway id="gw_determine_version"
+                      name="GW1: Select Test Version"
+                      gatewayDirection="Diverging">
+      <documentation>
+        Decision: Which version of the Laby 5-12 is appropriate?
+
+        Condition A (→ Screening): First-line examination / systematic screening.
+          - 5-7 years: Mazes 1-6 (angular)
+          - 8-12 years: Mazes 7-12 (circular)
+
+        Condition B (→ Standard): Specialised ADHD consultation,
+          longitudinal follow-up, or treatment monitoring.
+          - 5-7 years: Mazes 1-9 (angular + circular aerated)
+          - 8-12 years: Mazes 4-12 (angular compact + circular)
+
+        Ontology: laby:ScreeningVersion, laby:StandardVersion
+        Manual ref: Section "Les deux versions".
+      </documentation>
+      <incoming>sf_collect_to_version_gw</incoming>
+      <outgoing>sf_gw_version_to_screening</outgoing>
+      <outgoing>sf_gw_version_to_standard</outgoing>
+    </exclusiveGateway>
+
+    <!-- ================================================================
+         TASK 2a – Select Screening Version
+         ================================================================ -->
+    <task id="task_select_screening"
+          name="T2a: Prepare Screening Version (6 mazes)"
+          laby:ontologyClass="laby:ScreeningVersion">
+      <documentation>
+        Action: Select the 6 screening mazes appropriate for child's age group.
+        - Age 5-7: Angular mazes 1-6
+        - Age 8-12: Circular mazes 7-12
+        Prepare red fine-tip marker, notation sheet, stopwatch.
+        Ontology: laby:ScreeningVersion, laby:includesMaze
+        Manual ref: Section "Version dépistage".
+      </documentation>
+      <incoming>sf_gw_version_to_screening</incoming>
+      <outgoing>sf_screening_to_example</outgoing>
+    </task>
+
+    <!-- ================================================================
+         TASK 2b – Select Standard Version
+         ================================================================ -->
+    <task id="task_select_standard"
+          name="T2b: Prepare Standard Version (9 mazes)"
+          laby:ontologyClass="laby:StandardVersion">
+      <documentation>
+        Action: Select the 9 standard mazes appropriate for child's age group.
+        - Age 5-7: Mazes 1-9 (angular + circular aerated)
+        - Age 8-12: Mazes 4-12 (angular compact + circular)
+        Prepare materials: red fine-tip marker, notation sheet, stopwatch.
+        Ontology: laby:StandardVersion, laby:includesMaze
+        Manual ref: Section "Version standard".
+      </documentation>
+      <incoming>sf_gw_version_to_standard</incoming>
+      <outgoing>sf_standard_to_example</outgoing>
+    </task>
+
+    <!-- ================================================================
+         TASK 3 – Administer Example Maze and Give Instructions
+         ================================================================ -->
+    <task id="task_administer_example"
+          name="T3: Administer Example Maze and Standardised Instructions">
+      <documentation>
+        Action: Present example maze with standardised verbal instructions:
+        "Tu vas jouer au jeu des labyrinthes ; il faut tracer le chemin qui
+         rejoint le départ à l'arrivée... tu ne dois pas traverser les lignes,
+         c'est comme un mur... essaie de ne pas t'arrêter pendant que tu traces."
+
+        Then add timing instruction:
+        "Maintenant, tu vas être chronométré mais prends le temps de bien
+         regarder et de tracer pour ne pas te tromper."
+
+        Permitted interventions if child:
+        - Crosses lines ignoring task constraints → repeat instruction
+        - Traces from the exit → redirect
+        - Traces outside work zone → redirect
+
+        Child may rotate the sheet at any time.
+        This maze does NOT count toward scoring.
+
+        Ontology: laby:TestSession (administeredBy, sessionDate)
+        Manual ref: Section "Passation".
+      </documentation>
+      <incoming>sf_screening_to_example</incoming>
+      <incoming>sf_standard_to_example</incoming>
+      <outgoing>sf_example_to_loop</outgoing>
+    </task>
+
+    <!-- ================================================================
+         TASK 4 – Administer Maze (Loop over all mazes)
+         ================================================================ -->
+    <task id="task_loop_mazes"
+          name="T4: Administer Next Maze (start stopwatch)"
+          laby:ontologyClass="laby:Maze">
+      <documentation>
+        Action: Present next maze in sequence. Start stopwatch simultaneously.
+        Repeat instruction to take time before each maze if needed.
+
+        Maze types encountered (in sequence):
+        1. Simple maze – no special traps (Maze 1 of each series)
+        2. Branching maze – ramifications requiring planning (Maze 2 of each series)
+        3. Negative-priming maze – initial direction conflicts with exit (Maze 3)
+
+        Maze forms: Angular (easier) or Circular (harder perceptual load).
+        Maze density: Aerated (wide corridors) or Compact (narrow corridors).
+
+        Ontology: laby:SimpleMaze, laby:BranchingMaze, laby:NegativePrimingMaze,
+                  laby:AngularMaze, laby:CircularMaze, laby:AeratedMaze, laby:CompactMaze
+        Manual ref: Sections "Les labyrinthes simples", "avec ramifications",
+                    "avec amorçage négatif", "Forme des labyrinthes".
+      </documentation>
+      <incoming>sf_example_to_loop</incoming>
+      <incoming>sf_loop_back</incoming>
+      <outgoing>sf_loop_to_record_lc</outgoing>
+    </task>
+
+    <!-- ================================================================
+         TASK 5 – Record LC (Line Crossings)
+         ================================================================ -->
+    <task id="task_record_lc"
+          name="T5: Record LC – Lignes Coupées (Line Crossings)"
+          laby:ontologyClass="laby:LC_Measure">
+      <documentation>
+        Definition: Count each instance where the red trace CLEARLY crosses
+        a printed maze wall, with ink visible on BOTH sides of the wall.
+
+        Counting rule:
+        - Count: clear crossing with gap visible between wall and trace
+        - Do NOT count: touches, grazes, sub-pixel proximity, ink on one side only
+        - Do NOT count: hesitation marks, wobble within correct corridor
+
+        Clinical significance:
+        - Reflects delay aversion (Sonuga-Barke model): child rushes, sacrifices precision
+        - Reflects inability to maintain motor control during visual problem-solving
+        - Indicator of impulsivity / cognitive-motor impulsivity
+
+        Formula contribution: LC used in GeneralErrorIndex and DelayAversionIndex
+        Ontology: laby:LC_Measure, laby:lcValue
+        Manual ref: Section "Les lignes coupées" + Section "Types d'erreurs".
+      </documentation>
+      <incoming>sf_loop_to_record_lc</incoming>
+      <outgoing>sf_lc_to_md</outgoing>
+    </task>
+
+    <!-- ================================================================
+         TASK 6 – Record MD (Wrong Directions)
+         ================================================================ -->
+    <task id="task_record_md"
+          name="T6: Record MD – Mauvaises Directions (Wrong Directions)"
+          laby:ontologyClass="laby:MD_Measure">
+      <documentation>
+        Definition: Count each instance where the child enters a dead-end
+        corridor. A dead-end entry is recorded when the trace exceeds the
+        limit of the corridor by more than one pen-stroke width.
+
+        Counting rule:
+        - Count: trace clearly enters a dead-end (exceeds one stroke width)
+        - Do NOT count: slight hesitation at junction without entering dead-end
+        - Each dead-end entry = 1 MD (regardless of how far child goes)
+
+        Clinical significance:
+        - Reflects poor initial planning (absence of prospective scanning)
+        - Reflects low working memory for path alternatives
+        - Indicator of executive function deficit (Barkley model)
+
+        Formula contribution: MD used in GeneralErrorIndex
+        Ontology: laby:MD_Measure, laby:mdValue
+        Manual ref: Section "Les mauvaises directions" + "Types d'erreurs".
+      </documentation>
+      <incoming>sf_lc_to_md</incoming>
+      <outgoing>sf_md_to_dp</outgoing>
+    </task>
+
+    <!-- ================================================================
+         TASK 7 – Record DP (Extra Distance)
+         ================================================================ -->
+    <task id="task_record_dp"
+          name="T7: Record DP – Distance Parcourue en Plus (Extra Distance)"
+          laby:ontologyClass="laby:DP_Measure">
+      <documentation>
+        Definition: Count the number of grid squares traced inside dead-end
+        corridors (using the superimposed correction transparency grid).
+        Round-trips are counted only once.
+
+        Measurement tool: Superimposable grid transparency (quadrillé or segmenté).
+
+        Clinical significance:
+        - Reflects poor self-monitoring and error detection
+        - Reflects inability to inhibit and correct an erroneous motor trace
+        - Children with ADHD tend to persist further into dead ends
+        - Maps to Barkley behavioural inhibition deficit
+
+        Formula contribution: DP/10 used in GeneralErrorIndex and InhibitionIndex
+        (divided by 10 to give similar weight to LC and MD)
+        Ontology: laby:DP_Measure, laby:dpValue
+        Manual ref: Section "La distance parcourue en plus" + "Types d'erreurs".
+      </documentation>
+      <incoming>sf_md_to_dp</incoming>
+      <outgoing>sf_dp_to_tt</outgoing>
+    </task>
+
+    <!-- ================================================================
+         TASK 8 – Record TT (Total Time)
+         ================================================================ -->
+    <task id="task_record_tt"
+          name="T8: Record TT – Temps Total (Total Time in seconds)"
+          laby:ontologyClass="laby:TT_Measure">
+      <documentation>
+        Definition: Stop the stopwatch when the child completes the maze.
+        Record total time in seconds (includes both observation and tracing time).
+
+        Clinical significance:
+        - TT is the denominator in all three composite indices
+        - Normalises error counts by time, enabling inter-subject comparison
+        - Very fast TT + high LC → strong delay aversion signal
+        - Very slow TT + high MD/DP → planning/inhibition deficit signal
+
+        Formula contribution: TT denominator in all three indices
+        Ontology: laby:TT_Measure, laby:ttValue
+        Manual ref: Section "Notation" – "le temps total (TT) est noté".
+      </documentation>
+      <incoming>sf_dp_to_tt</incoming>
+      <outgoing>sf_tt_to_more_mazes_gw</outgoing>
+    </task>
+
+    <!-- ================================================================
+         GATEWAY 2 – More Mazes?
+         ================================================================ -->
+    <exclusiveGateway id="gw_more_mazes"
+                      name="GW2: More Mazes to Administer?"
+                      gatewayDirection="Diverging">
+      <documentation>
+        Decision: Have all mazes in the selected version been administered?
+        YES → Loop back to Task 4 (next maze)
+        NO  → Proceed to index computation
+      </documentation>
+      <incoming>sf_tt_to_more_mazes_gw</incoming>
+      <outgoing>sf_loop_back</outgoing>
+      <outgoing>sf_gw_mazes_to_compute</outgoing>
+    </exclusiveGateway>
+
+    <!-- ================================================================
+         TASK 9 – Compute Composite Indices
+         ================================================================ -->
+    <task id="task_compute_indices"
+          name="T9: Compute Composite Indices (GI, DA, Inhib)"
+          laby:ontologyClass="laby:CompositeIndex">
+      <documentation>
+        Action: Sum raw scores across all mazes and compute the three indices.
+
+        FORMULAE:
+        ─────────────────────────────────────────────────────────────────
+        General Error Index (GI):
+          GI = [(ΣLC + ΣMD + (ΣDP / 10)) / ΣTT] × 60
+          → Global error rate per minute; primary clinical outcome.
+
+        Delay Aversion Index (DA):
+          DA = (ΣLC / ΣTT) × 60
+          → Line-crossing rate per minute; maps to Sonuga-Barke model.
+
+        Inhibition Index (Inhib):
+          Inhib = ((ΣDP / 10) / ΣTT) × 60
+          → Persistence-in-error rate; maps to Barkley inhibition model.
+        ─────────────────────────────────────────────────────────────────
+
+        Ontology: laby:GeneralErrorIndex, laby:DelayAversionIndex,
+                  laby:InhibitionIndex, laby:generalIndexValue,
+                  laby:delayAversionIndexValue, laby:inhibitionIndexValue
+        Manual ref: Section "Types d'erreurs" – index formulae.
+      </documentation>
+      <incoming>sf_gw_mazes_to_compute</incoming>
+      <outgoing>sf_compute_to_compare</outgoing>
+    </task>
+
+    <!-- ================================================================
+         TASK 10 – Compare to Normative Thresholds
+         ================================================================ -->
+    <task id="task_compare_norms"
+          name="T10: Compare Indices to Age- and Sex-Stratified Norms"
+          laby:ontologyClass="laby:NormativeThreshold">
+      <documentation>
+        Action: Select the correct normative table based on child's age group
+        and sex, then compare each computed index to mean ± 1 SD.
+
+        Normative groups (Standard Version):
+        ─────────────────────────────────────────────────────────────────
+        General Error Index:
+          Girls 5-7 yrs:   Mean=4.5, SD=2.7  → threshold = 7.2
+          Boys  5-7 yrs:   Mean=5.8, SD=3.3  → threshold = 9.1
+          Girls 8-11 yrs:  Mean=4.3, SD=3.1  → threshold = 7.4
+          Boys  8-11 yrs:  Mean=5.5, SD=3.4  → threshold = 8.9
+          Girls 12 yrs:    Mean=2.9, SD=2.2  → threshold = 5.1
+          Boys  12 yrs:    Mean=3.6, SD=2.2  → threshold = 5.8
+
+        Delay Aversion Index:
+          Girls 8-11 yrs:  Mean=1.2, SD=1.3  → threshold = 2.5
+          Boys  8-11 yrs:  Mean=2.0, SD=1.8  → threshold = 3.8
+
+        Inhibition Index:
+          Girls 8-11 yrs:  Mean=1.3, SD=1.0  → threshold = 2.3
+          Boys  8-11 yrs:  Mean=1.5, SD=1.0  → threshold = 2.5
+        ─────────────────────────────────────────────────────────────────
+
+        Flag: isAboveNorm = TRUE if child's index > Mean + 1 SD
+
+        Ontology: laby:NormativeThreshold, laby:normMean, laby:normSD,
+                  laby:isAboveNorm, laby:comparedToNorm
+        Manual ref: Sections "Etalonnage", "Résultats", Annexes (Tables 5-19).
+      </documentation>
+      <incoming>sf_compute_to_compare</incoming>
+      <outgoing>sf_compare_to_gi_gw</outgoing>
+    </task>
+
+    <!-- ================================================================
+         GATEWAY 3 – General Error Index Above Norm?
+         ================================================================ -->
+    <exclusiveGateway id="gw_general_index_above_norm"
+                      name="GW3: General Error Index Above Norm?"
+                      gatewayDirection="Diverging">
+      <documentation>
+        Condition: Is GI > (Mean + 1 SD) for child's age-sex group?
+        YES → Flag planning deficit (high MD contribution) or global concern
+        NO  → Continue to next gateway
+        Ontology: laby:GeneralErrorIndex, laby:isAboveNorm
+      </documentation>
+      <incoming>sf_compare_to_gi_gw</incoming>
+      <outgoing>sf_gi_above_to_planning</outgoing>
+      <outgoing>sf_gi_normal_to_da_gw</outgoing>
+    </exclusiveGateway>
+
+    <!-- ================================================================
+         TASK 11a – Flag Planning Deficit
+         ================================================================ -->
+    <task id="task_flag_planning_deficit"
+          name="T11a: Flag Planning Deficit (MD-driven)"
+          laby:ontologyClass="laby:PlanningDeficitProfile">
+      <documentation>
+        Action: Record that GI is above norm.
+        Analyse MD contribution:
+        - High MD relative to LC → planning deficit is primary
+        - MD reflects absence of prospective planning before engaging a path
+        - Child does not scan ahead before committing the pencil
+
+        Clinical hypothesis: Executive function deficit (Barkley model).
+        Suggested follow-up tests: WISC-IV (Working Memory Index),
+        Wisconsin Card Sorting Test (WCST), Tower of London.
+
+        Ontology: laby:PlanningDeficitProfile
+        Manual ref: Section "Les mauvaises directions" – "renseignent sur
+        l'absence ou la faible planification initiale."
+      </documentation>
+      <incoming>sf_gi_above_to_planning</incoming>
+      <outgoing>sf_planning_to_da_gw</outgoing>
+    </task>
+
+    <!-- ================================================================
+         GATEWAY 4 – Delay Aversion Index Above Norm?
+         ================================================================ -->
+    <exclusiveGateway id="gw_delay_aversion_above_norm"
+                      name="GW4: Delay Aversion Index (LC-based) Above Norm?"
+                      gatewayDirection="Diverging">
+      <documentation>
+        Condition: Is DA = (LC/TT)×60 > (Mean + 1 SD) for child's age-sex group?
+        YES → Flag impulsivity / delay aversion
+        NO  → Continue to inhibition gateway
+        Ontology: laby:DelayAversionIndex, laby:isAboveNorm
+      </documentation>
+      <incoming>sf_gi_normal_to_da_gw</incoming>
+      <incoming>sf_planning_to_da_gw</incoming>
+      <outgoing>sf_da_above_to_impulsivity</outgoing>
+      <outgoing>sf_da_normal_to_inhib_gw</outgoing>
+    </exclusiveGateway>
+
+    <!-- ================================================================
+         TASK 11b – Flag Impulsivity / Delay Aversion
+         ================================================================ -->
+    <task id="task_flag_impulsivity"
+          name="T11b: Flag Impulsivity / Delay Aversion (LC-driven)"
+          laby:ontologyClass="laby:ImpulsivityProfile">
+      <documentation>
+        Action: Record that DA index is above norm.
+        High LC indicates:
+        1. Child rushes through maze, sacrificing precision for speed
+        2. Inability to maintain motor control while searching for solution
+        3. Delay aversion: child cannot tolerate the time required for careful tracing
+
+        Differential consideration:
+        - High LC + normal MD/DP → Motor Control Deficit (DCD) rather than ADHD
+        - High LC + high MD → Combined impulsivity + planning deficit (ADHD)
+        - High LC + high DP → Mixed ADHD presentation
+
+        Clinical hypothesis: Delay-aversion pathway (Sonuga-Barke, 2003).
+        Suggested follow-up: Test d'appariement d'images (impulsivity),
+        Test de Stroop (selective attention), Trail Making Test (divided attention).
+
+        Ontology: laby:ImpulsivityProfile, laby:DelayAversionIndex
+        Manual ref: Section "Les lignes coupées" – "la recherche d'un
+        raccourcissement de l'épreuve... modèle d'aversion pour le délai."
+      </documentation>
+      <incoming>sf_da_above_to_impulsivity</incoming>
+      <outgoing>sf_impulsivity_to_inhib_gw</outgoing>
+    </task>
+
+    <!-- ================================================================
+         GATEWAY 5 – Inhibition Index Above Norm?
+         ================================================================ -->
+    <exclusiveGateway id="gw_inhibition_above_norm"
+                      name="GW5: Inhibition Index (DP-based) Above Norm?"
+                      gatewayDirection="Diverging">
+      <documentation>
+        Condition: Is Inhib = ((DP/10)/TT)×60 > (Mean + 1 SD) for child's group?
+        YES → Flag inhibition deficit
+        NO  → Proceed to profile assignment
+        Ontology: laby:InhibitionIndex, laby:isAboveNorm
+      </documentation>
+      <incoming>sf_da_normal_to_inhib_gw</incoming>
+      <incoming>sf_impulsivity_to_inhib_gw</incoming>
+      <outgoing>sf_inhib_above_to_flag</outgoing>
+      <outgoing>sf_inhib_normal_to_profile_gw</outgoing>
+    </exclusiveGateway>
+
+    <!-- ================================================================
+         TASK 11c – Flag Inhibition Deficit
+         ================================================================ -->
+    <task id="task_flag_inhibition_deficit"
+          name="T11c: Flag Inhibition Deficit (DP-driven)"
+          laby:ontologyClass="laby:InhibitionDeficitProfile">
+      <documentation>
+        Action: Record that Inhibition index is above norm.
+        High DP indicates:
+        1. Child persists far into dead-end corridors (poor error detection)
+        2. Cannot inhibit and reverse an erroneous motor trace
+        3. Low self-monitoring during tracing
+
+        Clinical hypothesis: Behavioural inhibition deficit (Barkley, 1997).
+        Suggested follow-up: Blocs de Corsi (non-verbal working memory),
+        Test d'appariement d'images (inhibition), WCST (flexibility).
+
+        Ontology: laby:InhibitionDeficitProfile, laby:InhibitionIndex
+        Manual ref: Section "La distance parcourue en plus" – "difficulté à
+        inhiber et à modifier un tracé erroné (modèle de Barkley)."
+      </documentation>
+      <incoming>sf_inhib_above_to_flag</incoming>
+      <outgoing>sf_inhib_flag_to_profile_gw</outgoing>
+    </task>
+
+    <!-- ================================================================
+         GATEWAY 6 – Multiple Profiles Flagged?
+         ================================================================ -->
+    <exclusiveGateway id="gw_multiple_profiles"
+                      name="GW6: Multiple Clinical Profiles Flagged?"
+                      gatewayDirection="Diverging">
+      <documentation>
+        Decision: How many profile flags were raised?
+        ≥ 2 flags → Assign Mixed Profile (combined ADHD presentation)
+        1 flag     → Assign Single Profile
+        0 flags    → Assign Normal Profile
+        Ontology: laby:MixedProfile, laby:ClinicalProfile
+      </documentation>
+      <incoming>sf_inhib_normal_to_profile_gw</incoming>
+      <incoming>sf_inhib_flag_to_profile_gw</incoming>
+      <outgoing>sf_gw_profile_to_mixed</outgoing>
+      <outgoing>sf_gw_profile_to_single</outgoing>
+      <outgoing>sf_gw_profile_to_normal</outgoing>
+    </exclusiveGateway>
+
+    <!-- ================================================================
+         TASK 12a – Assign Mixed Profile
+         ================================================================ -->
+    <task id="task_assign_mixed_profile"
+          name="T12a: Assign Mixed ADHD Profile"
+          laby:ontologyClass="laby:MixedProfile">
+      <documentation>
+        Action: Assign MixedProfile to the test session.
+        Multiple indices are above norm, suggesting combined ADHD presentation
+        involving both the inhibition pathway (Barkley) and the delay-aversion
+        pathway (Sonuga-Barke).
+        Ontology: laby:MixedProfile, laby:leadsToProfile
+        Manual ref: Section "Genèse du Laby 5-12" – dual-pathway model.
+      </documentation>
+      <incoming>sf_gw_profile_to_mixed</incoming>
+      <outgoing>sf_mixed_to_interpret</outgoing>
+    </task>
+
+    <!-- ================================================================
+         TASK 12b – Assign Single Profile
+         ================================================================ -->
+    <task id="task_assign_single_profile"
+          name="T12b: Assign Specific Single Profile"
+          laby:ontologyClass="laby:ClinicalProfile">
+      <documentation>
+        Action: Assign the single flagged profile:
+        - ImpulsivityProfile (DA above norm only)
+        - PlanningDeficitProfile (GI above norm, MD-driven)
+        - InhibitionDeficitProfile (Inhib above norm only)
+        - MotorControlDeficitProfile (LC high, MD/DP normal)
+        Ontology: laby:ClinicalProfile subclasses, laby:leadsToProfile
+      </documentation>
+      <incoming>sf_gw_profile_to_single</incoming>
+      <outgoing>sf_single_to_interpret</outgoing>
+    </task>
+
+    <!-- ================================================================
+         TASK 12c – Assign Normal Profile
+         ================================================================ -->
+    <task id="task_assign_normal_profile"
+          name="T12c: Assign Normal Profile"
+          laby:ontologyClass="laby:NormalProfile">
+      <documentation>
+        Action: All indices within normative range. Assign NormalProfile.
+        No clinical concern identified from Laby 5-12 results alone.
+        Note: Normal result does not exclude ADHD; other tests may be needed.
+        Ontology: laby:NormalProfile, laby:leadsToProfile
+        Manual ref: Section "Qualités métriques – Validité de construction".
+      </documentation>
+      <incoming>sf_gw_profile_to_normal</incoming>
+      <outgoing>sf_normal_to_interpret</outgoing>
+    </task>
+
+    <!-- ================================================================
+         TASK 13 – Formulate Clinical Interpretation
+         ================================================================ -->
+    <task id="task_formulate_interpretation"
+          name="T13: Formulate Clinical Interpretation"
+          laby:ontologyClass="laby:TherapistInterpretation">
+      <documentation>
+        Action: Synthesise all findings into a structured clinical narrative.
+
+        The interpretation must address:
+        1. Summary of raw scores (LC, MD, DP, TT) per maze
+        2. Computed index values vs. normative thresholds
+        3. Clinical profile assigned and its meaning
+        4. Maze-type analysis:
+           - Branching mazes: prospective planning capacity
+           - Negative-priming mazes: cognitive flexibility
+           - Simple mazes: baseline motor control
+        5. Theoretical framework reference:
+           - Barkley (1997): inhibition, executive functions
+           - Sonuga-Barke (2003): delay aversion, dual-pathway
+        6. Differential diagnosis considerations
+        7. Recommendations for follow-up assessment
+
+        Output: Structured interpretationText stored in laby:TherapistInterpretation
+        Ontology: laby:TherapistInterpretation, laby:interpretationText
+        Manual ref: Full manual – all sections integrated.
+      </documentation>
+      <incoming>sf_mixed_to_interpret</incoming>
+      <incoming>sf_single_to_interpret</incoming>
+      <incoming>sf_normal_to_interpret</incoming>
+      <outgoing>sf_interpret_to_report</outgoing>
+    </task>
+
+    <!-- ================================================================
+         TASK 14 – Generate Assessment Report
+         ================================================================ -->
+    <task id="task_generate_report"
+          name="T14: Generate Structured Assessment Report">
+      <documentation>
+        Action: Produce the final written report for the referring clinician,
+        parents, and/or school, including:
+        - Child's identifying information (anonymised)
+        - Test version used, date of assessment
+        - Raw scores table (LC, MD, DP, TT per maze)
+        - Computed indices with normative comparison
+        - Clinical profile and interpretation narrative
+        - Theoretical grounding
+        - Recommended follow-up actions
+
+        Ontology: laby:TherapistInterpretation, laby:interpretationText
+      </documentation>
+      <incoming>sf_interpret_to_report</incoming>
+      <outgoing>sf_report_to_recommend</outgoing>
+    </task>
+
+    <!-- ================================================================
+         TASK 15 – Recommend Clinical Action
+         ================================================================ -->
+    <task id="task_recommend_action"
+          name="T15: Recommend Follow-up Clinical Action"
+          laby:ontologyClass="laby:RecommendedAction">
+      <documentation>
+        Action: Based on the clinical profile, recommend one or more actions:
+
+        NormalProfile:
+          → laby:WatchAndWaitRecommendation
+          → Monitor at next routine evaluation
+
+        ImpulsivityProfile / MixedProfile:
+          → laby:ADHDScreeningRecommendation
+          → Refer for full ADHD evaluation:
+            - Test d'appariement d'images (impulsivity)
+            - Test de Stroop (selective attention)
+            - Trail Making Test (divided attention)
+            - WISC-IV (Working Memory Index)
+
+        InhibitionDeficitProfile:
+          → laby:ADHDScreeningRecommendation
+          → Inhibition training protocol (Marquet-Doléac et al., 2006)
+          → Blocs de Corsi, WCST
+
+        PlanningDeficitProfile:
+          → laby:ADHDScreeningRecommendation
+          → Tower of London, WCST, WISC-IV WMI
+
+        MotorControlDeficitProfile:
+          → laby:MotorTherapyRecommendation
+          → Motor assessment: M-ABC-2, BHK
+
+        Ontology: laby:RecommendedAction subclasses, laby:recommendsAction
+        Manual ref: Section "L'évaluation du TDA/H" (Tables 1 and 2).
+      </documentation>
+      <incoming>sf_report_to_recommend</incoming>
+      <outgoing>sf_recommend_to_end</outgoing>
+    </task>
+
+    <!-- ================================================================
+         END EVENT
+         ================================================================ -->
+    <endEvent id="end_event"
+              name="Assessment Complete – Report Delivered">
+      <documentation>
+        The psychomotor assessment is complete. The structured report and
+        clinical recommendations have been delivered to the referring party.
+        The RAG system has fulfilled its role as psychomotor therapist.
+      </documentation>
+      <incoming>sf_recommend_to_end</incoming>
+    </endEvent>
+
+    <!-- ================================================================
+         SEQUENCE FLOWS
+         ================================================================ -->
+    <sequenceFlow id="sf_start_to_collect"         sourceRef="start_event"                    targetRef="task_collect_child_info"/>
+    <sequenceFlow id="sf_collect_to_version_gw"    sourceRef="task_collect_child_info"         targetRef="gw_determine_version"/>
+    <sequenceFlow id="sf_gw_version_to_screening"  sourceRef="gw_determine_version"            targetRef="task_select_screening">
+      <conditionExpression>context = 'screening' OR referral = 'first-line'</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="sf_gw_version_to_standard"   sourceRef="gw_determine_version"            targetRef="task_select_standard">
+      <conditionExpression>context = 'specialised' OR longitudinal = true</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="sf_screening_to_example"     sourceRef="task_select_screening"           targetRef="task_administer_example"/>
+    <sequenceFlow id="sf_standard_to_example"      sourceRef="task_select_standard"            targetRef="task_administer_example"/>
+    <sequenceFlow id="sf_example_to_loop"          sourceRef="task_administer_example"         targetRef="task_loop_mazes"/>
+    <sequenceFlow id="sf_loop_to_record_lc"        sourceRef="task_loop_mazes"                 targetRef="task_record_lc"/>
+    <sequenceFlow id="sf_lc_to_md"                 sourceRef="task_record_lc"                  targetRef="task_record_md"/>
+    <sequenceFlow id="sf_md_to_dp"                 sourceRef="task_record_md"                  targetRef="task_record_dp"/>
+    <sequenceFlow id="sf_dp_to_tt"                 sourceRef="task_record_dp"                  targetRef="task_record_tt"/>
+    <sequenceFlow id="sf_tt_to_more_mazes_gw"      sourceRef="task_record_tt"                  targetRef="gw_more_mazes"/>
+    <sequenceFlow id="sf_loop_back"                sourceRef="gw_more_mazes"                   targetRef="task_loop_mazes">
+      <conditionExpression>mazes_remaining = true</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="sf_gw_mazes_to_compute"      sourceRef="gw_more_mazes"                   targetRef="task_compute_indices">
+      <conditionExpression>mazes_remaining = false</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="sf_compute_to_compare"       sourceRef="task_compute_indices"            targetRef="task_compare_norms"/>
+    <sequenceFlow id="sf_compare_to_gi_gw"         sourceRef="task_compare_norms"              targetRef="gw_general_index_above_norm"/>
+    <sequenceFlow id="sf_gi_above_to_planning"     sourceRef="gw_general_index_above_norm"     targetRef="task_flag_planning_deficit">
+      <conditionExpression>GI_above_norm = true</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="sf_gi_normal_to_da_gw"       sourceRef="gw_general_index_above_norm"     targetRef="gw_delay_aversion_above_norm">
+      <conditionExpression>GI_above_norm = false</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="sf_planning_to_da_gw"        sourceRef="task_flag_planning_deficit"      targetRef="gw_delay_aversion_above_norm"/>
+    <sequenceFlow id="sf_da_above_to_impulsivity"  sourceRef="gw_delay_aversion_above_norm"    targetRef="task_flag_impulsivity">
+      <conditionExpression>DA_above_norm = true</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="sf_da_normal_to_inhib_gw"    sourceRef="gw_delay_aversion_above_norm"    targetRef="gw_inhibition_above_norm">
+      <conditionExpression>DA_above_norm = false</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="sf_impulsivity_to_inhib_gw"  sourceRef="task_flag_impulsivity"           targetRef="gw_inhibition_above_norm"/>
+    <sequenceFlow id="sf_inhib_above_to_flag"      sourceRef="gw_inhibition_above_norm"        targetRef="task_flag_inhibition_deficit">
+      <conditionExpression>Inhib_above_norm = true</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="sf_inhib_normal_to_profile_gw" sourceRef="gw_inhibition_above_norm"      targetRef="gw_multiple_profiles">
+      <conditionExpression>Inhib_above_norm = false</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="sf_inhib_flag_to_profile_gw" sourceRef="task_flag_inhibition_deficit"    targetRef="gw_multiple_profiles"/>
+    <sequenceFlow id="sf_gw_profile_to_mixed"      sourceRef="gw_multiple_profiles"            targetRef="task_assign_mixed_profile">
+      <conditionExpression>flags_count >= 2</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="sf_gw_profile_to_single"     sourceRef="gw_multiple_profiles"            targetRef="task_assign_single_profile">
+      <conditionExpression>flags_count = 1</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="sf_gw_profile_to_normal"     sourceRef="gw_multiple_profiles"            targetRef="task_assign_normal_profile">
+      <conditionExpression>flags_count = 0</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="sf_mixed_to_interpret"       sourceRef="task_assign_mixed_profile"       targetRef="task_formulate_interpretation"/>
+    <sequenceFlow id="sf_single_to_interpret"      sourceRef="task_assign_single_profile"      targetRef="task_formulate_interpretation"/>
+    <sequenceFlow id="sf_normal_to_interpret"      sourceRef="task_assign_normal_profile"      targetRef="task_formulate_interpretation"/>
+    <sequenceFlow id="sf_interpret_to_report"      sourceRef="task_formulate_interpretation"   targetRef="task_generate_report"/>
+    <sequenceFlow id="sf_report_to_recommend"      sourceRef="task_generate_report"            targetRef="task_recommend_action"/>
+    <sequenceFlow id="sf_recommend_to_end"         sourceRef="task_recommend_action"           targetRef="end_event"/>
+
+  </process>
+
+</definitions>

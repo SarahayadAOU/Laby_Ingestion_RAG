@@ -1,0 +1,819 @@
+@prefix laby: <http://www.laby5-12.org/ontology#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix swrl: <http://www.w3.org/2003/11/swrl#> .
+@prefix swrlb:<http://www.w3.org/2003/11/swrlb#> .
+@prefix dc:   <http://purl.org/dc/elements/1.1/> .
+
+###############################################################################
+# Ontology Declaration
+###############################################################################
+
+<http://www.laby5-12.org/ontology>
+    a owl:Ontology ;
+    dc:title "Laby 5-12 Psychomotor Assessment Ontology" ;
+    dc:description """
+        Domain ontology for the Laby 5-12 maze-based psychomotor assessment tool.
+        Supports a RAG system acting as a psychomotor therapist to interpret
+        children's maze results (LC, MD, DP, TT) and produce clinical profiles.
+        Based on the Porteus Maze tradition, Barkley (1997) executive function model,
+        and Sonuga-Barke (2003) delay-aversion dual-pathway model.
+    """ ;
+    dc:creator "RAG Enrichment System – Laby 5-12 Case Study" ;
+    owl:versionInfo "1.0" .
+
+###############################################################################
+# ─────────────────────────────────────────────────────────────────────────────
+# CLASS HIERARCHY
+# ─────────────────────────────────────────────────────────────────────────────
+###############################################################################
+
+# ── Top-level domain classes ─────────────────────────────────────────────────
+
+laby:Child
+    a owl:Class ;
+    rdfs:label "Child" ;
+    rdfs:comment "A child between 5 and 12 years old who performs the Laby 5-12 test." .
+
+laby:Examiner
+    a owl:Class ;
+    rdfs:label "Examiner" ;
+    rdfs:comment "The psychomotor therapist or clinician administering and interpreting the test." .
+
+laby:TestSession
+    a owl:Class ;
+    rdfs:label "TestSession" ;
+    rdfs:comment "A single administration of the Laby 5-12 test to a child." .
+
+laby:TestVersion
+    a owl:Class ;
+    rdfs:label "TestVersion" ;
+    rdfs:comment "Version of the Laby 5-12 test administered." .
+
+laby:ScreeningVersion
+    a owl:Class ;
+    rdfs:subClassOf laby:TestVersion ;
+    rdfs:label "ScreeningVersion" ;
+    rdfs:comment "6-maze screening version used as first-line examination." .
+
+laby:StandardVersion
+    a owl:Class ;
+    rdfs:subClassOf laby:TestVersion ;
+    rdfs:label "StandardVersion" ;
+    rdfs:comment "9-maze standard version used for specialised consultation." .
+
+# ── Maze classes ──────────────────────────────────────────────────────────────
+
+laby:Maze
+    a owl:Class ;
+    rdfs:label "Maze" ;
+    rdfs:comment "A single maze item within the Laby 5-12 test battery." .
+
+laby:SimpleMaze
+    a owl:Class ;
+    rdfs:subClassOf laby:Maze ;
+    rdfs:label "SimpleMaze" ;
+    rdfs:comment "Maze with no special traps; moderate difficulty. First maze in each series." .
+
+laby:BranchingMaze
+    a owl:Class ;
+    rdfs:subClassOf laby:Maze ;
+    rdfs:label "BranchingMaze" ;
+    rdfs:comment "Maze with ramifications requiring prospective planning. Second maze in each series." .
+
+laby:NegativePrimingMaze
+    a owl:Class ;
+    rdfs:subClassOf laby:Maze ;
+    rdfs:label "NegativePrimingMaze" ;
+    rdfs:comment "Maze where initial direction conflicts with exit direction; tests cognitive flexibility. Third maze in each series." .
+
+laby:AngularMaze
+    a owl:Class ;
+    rdfs:subClassOf laby:Maze ;
+    rdfs:label "AngularMaze" ;
+    rdfs:comment "Angular-shaped maze; easier perceptual load. Used for 5-7 year olds." .
+
+laby:CircularMaze
+    a owl:Class ;
+    rdfs:subClassOf laby:Maze ;
+    rdfs:label "CircularMaze" ;
+    rdfs:comment "Circular-shaped maze; higher perceptual demand. Used for 8-12 year olds." .
+
+laby:AeratedMaze
+    a owl:Class ;
+    rdfs:subClassOf laby:Maze ;
+    rdfs:label "AeratedMaze" ;
+    rdfs:comment "Maze with wide corridors (low perceptual density)." .
+
+laby:CompactMaze
+    a owl:Class ;
+    rdfs:subClassOf laby:Maze ;
+    rdfs:label "CompactMaze" ;
+    rdfs:comment "Maze with narrow adjacent corridors (high perceptual density)." .
+
+# ── Raw measurement classes ───────────────────────────────────────────────────
+
+laby:MazeResult
+    a owl:Class ;
+    rdfs:label "MazeResult" ;
+    rdfs:comment "Raw measurements obtained for one maze during a test session." .
+
+laby:ErrorMeasure
+    a owl:Class ;
+    rdfs:label "ErrorMeasure" ;
+    rdfs:comment "Abstract superclass for all error types recorded in a maze." .
+
+laby:LC_Measure
+    a owl:Class ;
+    rdfs:subClassOf laby:ErrorMeasure ;
+    rdfs:label "LC_Measure" ;
+    rdfs:comment """
+        Lignes Coupées (LC) – Line Crossings.
+        Count of times the child's red trace clearly crosses a printed maze wall
+        (ink visible on both sides of the wall).
+        Indicator of: delay-aversion (Sonuga-Barke model), motor imprecision,
+        impulsivity, and inability to maintain motor control during visual search.
+    """ .
+
+laby:MD_Measure
+    a owl:Class ;
+    rdfs:subClassOf laby:ErrorMeasure ;
+    rdfs:label "MD_Measure" ;
+    rdfs:comment """
+        Mauvaises Directions (MD) – Wrong Directions / Dead-end Entries.
+        Count of times the child enters a dead-end corridor (trace exceeds one
+        pen-stroke width beyond the corridor limit).
+        Indicator of: poor initial planning, low prospective memory, impulsivity.
+    """ .
+
+laby:DP_Measure
+    a owl:Class ;
+    rdfs:subClassOf laby:ErrorMeasure ;
+    rdfs:label "DP_Measure" ;
+    rdfs:comment """
+        Distance Parcourue en Plus (DP) – Extra Distance Travelled.
+        Number of grid squares traced inside dead-end corridors (counted once
+        for round-trips).
+        Indicator of: poor error detection (auto-monitoring), inability to inhibit
+        and correct erroneous motor trace (Barkley inhibition model).
+    """ .
+
+laby:TT_Measure
+    a owl:Class ;
+    rdfs:label "TT_Measure" ;
+    rdfs:comment """
+        Temps Total (TT) – Total Time in seconds.
+        Time from start to finish of tracing (including observation and tracing).
+        Used as denominator in all composite indices.
+    """ .
+
+# ── Composite index classes ───────────────────────────────────────────────────
+
+laby:CompositeIndex
+    a owl:Class ;
+    rdfs:label "CompositeIndex" ;
+    rdfs:comment "A derived score computed from raw measurements." .
+
+laby:GeneralErrorIndex
+    a owl:Class ;
+    rdfs:subClassOf laby:CompositeIndex ;
+    rdfs:label "GeneralErrorIndex" ;
+    rdfs:comment """
+        Indice Général d'Erreurs = [(LC + MD + (DP/10)) / TT] × 60.
+        Global measure of error rate per minute; primary outcome measure.
+    """ .
+
+laby:DelayAversionIndex
+    a owl:Class ;
+    rdfs:subClassOf laby:CompositeIndex ;
+    rdfs:label "DelayAversionIndex" ;
+    rdfs:comment """
+        Indice d'Aversion pour le Délai = (LC / TT) × 60.
+        Reflects tendency to rush and cut lines; maps to Sonuga-Barke delay-aversion model.
+        Higher values indicate stronger delay aversion / impulsivity.
+    """ .
+
+laby:InhibitionIndex
+    a owl:Class ;
+    rdfs:subClassOf laby:CompositeIndex ;
+    rdfs:label "InhibitionIndex" ;
+    rdfs:comment """
+        Indice d'Inhibition = ((DP/10) / TT) × 60.
+        Reflects inability to inhibit and correct erroneous motor trace.
+        Maps to Barkley's behavioural inhibition model.
+    """ .
+
+# ── Normative reference classes ───────────────────────────────────────────────
+
+laby:AgeGroup
+    a owl:Class ;
+    rdfs:label "AgeGroup" ;
+    rdfs:comment "An age bracket for which normative data are available." .
+
+laby:YoungAgeGroup
+    a owl:Class ;
+    rdfs:subClassOf laby:AgeGroup ;
+    rdfs:label "YoungAgeGroup" ;
+    rdfs:comment "Children aged 5 years 0 months to 7 years 11 months." .
+
+laby:OlderAgeGroup
+    a owl:Class ;
+    rdfs:subClassOf laby:AgeGroup ;
+    rdfs:label "OlderAgeGroup" ;
+    rdfs:comment "Children aged 8 years 0 months to 12 years 11 months." .
+
+laby:NormativeThreshold
+    a owl:Class ;
+    rdfs:label "NormativeThreshold" ;
+    rdfs:comment """
+        Age- and sex-stratified normative reference values (mean ± SD)
+        derived from the standardisation sample (N=919 children).
+    """ .
+
+laby:Sex
+    a owl:Class ;
+    rdfs:label "Sex" ;
+    rdfs:comment "Biological sex of the child (Female / Male), relevant to normative comparison." .
+
+laby:Female  a laby:Sex ; rdfs:label "Female" .
+laby:Male    a laby:Sex ; rdfs:label "Male" .
+
+# ── Clinical profile classes ──────────────────────────────────────────────────
+
+laby:ClinicalProfile
+    a owl:Class ;
+    rdfs:label "ClinicalProfile" ;
+    rdfs:comment "Abstract clinical interpretation profile derived from index scores." .
+
+laby:NormalProfile
+    a owl:Class ;
+    rdfs:subClassOf laby:ClinicalProfile ;
+    rdfs:label "NormalProfile" ;
+    rdfs:comment "All indices within normative range for age and sex. No clinical concern." .
+
+laby:ImpulsivityProfile
+    a owl:Class ;
+    rdfs:subClassOf laby:ClinicalProfile ;
+    rdfs:label "ImpulsivityProfile" ;
+    rdfs:comment """
+        Elevated LC and/or DelayAversionIndex above age-sex norm.
+        Suggests impulsivity, delay aversion, motor-speed trade-off.
+        Associated with ADHD delay-aversion pathway (Sonuga-Barke).
+    """ .
+
+laby:PlanningDeficitProfile
+    a owl:Class ;
+    rdfs:subClassOf laby:ClinicalProfile ;
+    rdfs:label "PlanningDeficitProfile" ;
+    rdfs:comment """
+        Elevated MD and/or GeneralErrorIndex above age-sex norm.
+        Suggests poor initial planning, low prospective memory.
+        Associated with executive function deficit (Barkley).
+    """ .
+
+laby:InhibitionDeficitProfile
+    a owl:Class ;
+    rdfs:subClassOf laby:ClinicalProfile ;
+    rdfs:label "InhibitionDeficitProfile" ;
+    rdfs:comment """
+        Elevated DP and/or InhibitionIndex above age-sex norm.
+        Suggests poor self-monitoring and inability to inhibit/correct errors.
+        Associated with Barkley behavioural inhibition deficit.
+    """ .
+
+laby:MixedProfile
+    a owl:Class ;
+    rdfs:subClassOf laby:ClinicalProfile ;
+    rdfs:label "MixedProfile" ;
+    rdfs:comment """
+        Multiple indices elevated above norm.
+        Suggests combined ADHD presentation with both inhibition and delay-aversion components.
+    """ .
+
+laby:MotorControlDeficitProfile
+    a owl:Class ;
+    rdfs:subClassOf laby:ClinicalProfile ;
+    rdfs:label "MotorControlDeficitProfile" ;
+    rdfs:comment """
+        Elevated LC with normal MD and DP.
+        Suggests motor precision difficulty without planning deficit.
+        May indicate developmental coordination disorder (DCD) rather than ADHD.
+    """ .
+
+# ── Interpretation and report classes ────────────────────────────────────────
+
+laby:TherapistInterpretation
+    a owl:Class ;
+    rdfs:label "TherapistInterpretation" ;
+    rdfs:comment "Structured clinical interpretation produced by the psychomotor therapist (or RAG system)." .
+
+laby:RecommendedAction
+    a owl:Class ;
+    rdfs:label "RecommendedAction" ;
+    rdfs:comment "Clinical follow-up action recommended based on the profile." .
+
+laby:ADHDScreeningRecommendation
+    a owl:Class ;
+    rdfs:subClassOf laby:RecommendedAction ;
+    rdfs:label "ADHDScreeningRecommendation" ;
+    rdfs:comment "Recommend full ADHD evaluation (attentional tests, executive function battery)." .
+
+laby:MotorTherapyRecommendation
+    a owl:Class ;
+    rdfs:subClassOf laby:RecommendedAction ;
+    rdfs:label "MotorTherapyRecommendation" ;
+    rdfs:comment "Recommend psychomotor therapy targeting motor control and precision." .
+
+laby:WatchAndWaitRecommendation
+    a owl:Class ;
+    rdfs:subClassOf laby:RecommendedAction ;
+    rdfs:label "WatchAndWaitRecommendation" ;
+    rdfs:comment "Results within norm; monitor at next routine evaluation." .
+
+###############################################################################
+# ─────────────────────────────────────────────────────────────────────────────
+# OBJECT PROPERTIES
+# ─────────────────────────────────────────────────────────────────────────────
+###############################################################################
+
+laby:hasSession
+    a owl:ObjectProperty ;
+    rdfs:domain laby:Child ;
+    rdfs:range  laby:TestSession ;
+    rdfs:label  "hasSession" ;
+    rdfs:comment "Links a child to their test session(s)." .
+
+laby:administeredBy
+    a owl:ObjectProperty ;
+    rdfs:domain laby:TestSession ;
+    rdfs:range  laby:Examiner ;
+    rdfs:label  "administeredBy" .
+
+laby:usesVersion
+    a owl:ObjectProperty ;
+    rdfs:domain laby:TestSession ;
+    rdfs:range  laby:TestVersion ;
+    rdfs:label  "usesVersion" .
+
+laby:includesMaze
+    a owl:ObjectProperty ;
+    rdfs:domain laby:TestSession ;
+    rdfs:range  laby:Maze ;
+    rdfs:label  "includesMaze" .
+
+laby:hasMazeResult
+    a owl:ObjectProperty ;
+    rdfs:domain laby:TestSession ;
+    rdfs:range  laby:MazeResult ;
+    rdfs:label  "hasMazeResult" .
+
+laby:resultForMaze
+    a owl:ObjectProperty ;
+    rdfs:domain laby:MazeResult ;
+    rdfs:range  laby:Maze ;
+    rdfs:label  "resultForMaze" .
+
+laby:hasLC
+    a owl:ObjectProperty ;
+    rdfs:domain laby:MazeResult ;
+    rdfs:range  laby:LC_Measure ;
+    rdfs:label  "hasLC" .
+
+laby:hasMD
+    a owl:ObjectProperty ;
+    rdfs:domain laby:MazeResult ;
+    rdfs:range  laby:MD_Measure ;
+    rdfs:label  "hasMD" .
+
+laby:hasDP
+    a owl:ObjectProperty ;
+    rdfs:domain laby:MazeResult ;
+    rdfs:range  laby:DP_Measure ;
+    rdfs:label  "hasDP" .
+
+laby:hasTT
+    a owl:ObjectProperty ;
+    rdfs:domain laby:MazeResult ;
+    rdfs:range  laby:TT_Measure ;
+    rdfs:label  "hasTT" .
+
+laby:hasGeneralIndex
+    a owl:ObjectProperty ;
+    rdfs:domain laby:TestSession ;
+    rdfs:range  laby:GeneralErrorIndex ;
+    rdfs:label  "hasGeneralIndex" .
+
+laby:hasDelayAversionIndex
+    a owl:ObjectProperty ;
+    rdfs:domain laby:TestSession ;
+    rdfs:range  laby:DelayAversionIndex ;
+    rdfs:label  "hasDelayAversionIndex" .
+
+laby:hasInhibitionIndex
+    a owl:ObjectProperty ;
+    rdfs:domain laby:TestSession ;
+    rdfs:range  laby:InhibitionIndex ;
+    rdfs:label  "hasInhibitionIndex" .
+
+laby:belongsToAgeGroup
+    a owl:ObjectProperty ;
+    rdfs:domain laby:Child ;
+    rdfs:range  laby:AgeGroup ;
+    rdfs:label  "belongsToAgeGroup" .
+
+laby:hasSex
+    a owl:ObjectProperty ;
+    rdfs:domain laby:Child ;
+    rdfs:range  laby:Sex ;
+    rdfs:label  "hasSex" .
+
+laby:comparedToNorm
+    a owl:ObjectProperty ;
+    rdfs:domain laby:CompositeIndex ;
+    rdfs:range  laby:NormativeThreshold ;
+    rdfs:label  "comparedToNorm" .
+
+laby:leadsToProfile
+    a owl:ObjectProperty ;
+    rdfs:domain laby:TestSession ;
+    rdfs:range  laby:ClinicalProfile ;
+    rdfs:label  "leadsToProfile" .
+
+laby:hasInterpretation
+    a owl:ObjectProperty ;
+    rdfs:domain laby:TestSession ;
+    rdfs:range  laby:TherapistInterpretation ;
+    rdfs:label  "hasInterpretation" .
+
+laby:recommendsAction
+    a owl:ObjectProperty ;
+    rdfs:domain laby:TherapistInterpretation ;
+    rdfs:range  laby:RecommendedAction ;
+    rdfs:label  "recommendsAction" .
+
+laby:indicatesDisorder
+    a owl:ObjectProperty ;
+    rdfs:domain laby:ClinicalProfile ;
+    rdfs:range  rdfs:Resource ;
+    rdfs:label  "indicatesDisorder" ;
+    rdfs:comment "Links a profile to a potential disorder (e.g., ADHD, DCD)." .
+
+###############################################################################
+# ─────────────────────────────────────────────────────────────────────────────
+# DATA PROPERTIES
+# ─────────────────────────────────────────────────────────────────────────────
+###############################################################################
+
+laby:ageInMonths
+    a owl:DatatypeProperty ;
+    rdfs:domain laby:Child ;
+    rdfs:range  xsd:integer ;
+    rdfs:label  "ageInMonths" ;
+    rdfs:comment "Chronological age of the child in months at time of testing." .
+
+laby:mazeNumber
+    a owl:DatatypeProperty ;
+    rdfs:domain laby:Maze ;
+    rdfs:range  xsd:integer ;
+    rdfs:label  "mazeNumber" ;
+    rdfs:comment "Sequential number of the maze (1-12)." .
+
+laby:lcValue
+    a owl:DatatypeProperty ;
+    rdfs:domain laby:LC_Measure ;
+    rdfs:range  xsd:integer ;
+    rdfs:label  "lcValue" ;
+    rdfs:comment "Raw count of line crossings for one maze." .
+
+laby:mdValue
+    a owl:DatatypeProperty ;
+    rdfs:domain laby:MD_Measure ;
+    rdfs:range  xsd:integer ;
+    rdfs:label  "mdValue" ;
+    rdfs:comment "Raw count of wrong directions (dead-end entries) for one maze." .
+
+laby:dpValue
+    a owl:DatatypeProperty ;
+    rdfs:domain laby:DP_Measure ;
+    rdfs:range  xsd:decimal ;
+    rdfs:label  "dpValue" ;
+    rdfs:comment "Extra distance in grid squares for one maze." .
+
+laby:ttValue
+    a owl:DatatypeProperty ;
+    rdfs:domain laby:TT_Measure ;
+    rdfs:range  xsd:decimal ;
+    rdfs:label  "ttValue" ;
+    rdfs:comment "Total time in seconds for one maze." .
+
+laby:totalLC
+    a owl:DatatypeProperty ;
+    rdfs:domain laby:TestSession ;
+    rdfs:range  xsd:integer ;
+    rdfs:label  "totalLC" ;
+    rdfs:comment "Sum of LC across all mazes in the session." .
+
+laby:totalMD
+    a owl:DatatypeProperty ;
+    rdfs:domain laby:TestSession ;
+    rdfs:range  xsd:integer ;
+    rdfs:label  "totalMD" ;
+    rdfs:comment "Sum of MD across all mazes in the session." .
+
+laby:totalDP
+    a owl:DatatypeProperty ;
+    rdfs:domain laby:TestSession ;
+    rdfs:range  xsd:decimal ;
+    rdfs:label  "totalDP" ;
+    rdfs:comment "Sum of DP across all mazes in the session." .
+
+laby:totalTT
+    a owl:DatatypeProperty ;
+    rdfs:domain laby:TestSession ;
+    rdfs:range  xsd:decimal ;
+    rdfs:label  "totalTT" ;
+    rdfs:comment "Total time in seconds across all mazes in the session." .
+
+laby:generalIndexValue
+    a owl:DatatypeProperty ;
+    rdfs:domain laby:GeneralErrorIndex ;
+    rdfs:range  xsd:decimal ;
+    rdfs:label  "generalIndexValue" ;
+    rdfs:comment "Computed value: [(LC + MD + DP/10) / TT] × 60." .
+
+laby:delayAversionIndexValue
+    a owl:DatatypeProperty ;
+    rdfs:domain laby:DelayAversionIndex ;
+    rdfs:range  xsd:decimal ;
+    rdfs:label  "delayAversionIndexValue" ;
+    rdfs:comment "Computed value: (LC / TT) × 60." .
+
+laby:inhibitionIndexValue
+    a owl:DatatypeProperty ;
+    rdfs:domain laby:InhibitionIndex ;
+    rdfs:range  xsd:decimal ;
+    rdfs:label  "inhibitionIndexValue" ;
+    rdfs:comment "Computed value: ((DP/10) / TT) × 60." .
+
+laby:normMean
+    a owl:DatatypeProperty ;
+    rdfs:domain laby:NormativeThreshold ;
+    rdfs:range  xsd:decimal ;
+    rdfs:label  "normMean" ;
+    rdfs:comment "Mean value from standardisation sample for this age/sex group." .
+
+laby:normSD
+    a owl:DatatypeProperty ;
+    rdfs:domain laby:NormativeThreshold ;
+    rdfs:range  xsd:decimal ;
+    rdfs:label  "normSD" ;
+    rdfs:comment "Standard deviation from standardisation sample." .
+
+laby:isAboveNorm
+    a owl:DatatypeProperty ;
+    rdfs:domain laby:CompositeIndex ;
+    rdfs:range  xsd:boolean ;
+    rdfs:label  "isAboveNorm" ;
+    rdfs:comment "True if the child's index value exceeds mean + 1 SD of the normative group." .
+
+laby:interpretationText
+    a owl:DatatypeProperty ;
+    rdfs:domain laby:TherapistInterpretation ;
+    rdfs:range  xsd:string ;
+    rdfs:label  "interpretationText" ;
+    rdfs:comment "Free-text clinical interpretation generated by the therapist/RAG system." .
+
+laby:sessionDate
+    a owl:DatatypeProperty ;
+    rdfs:domain laby:TestSession ;
+    rdfs:range  xsd:date ;
+    rdfs:label  "sessionDate" .
+
+###############################################################################
+# ─────────────────────────────────────────────────────────────────────────────
+# NORMATIVE INSTANCES (key reference values from the manual)
+# ─────────────────────────────────────────────────────────────────────────────
+###############################################################################
+
+# General Error Index – Standard Version
+laby:Norm_GI_Girls_5to7
+    a laby:NormativeThreshold ;
+    rdfs:label "General Index – Girls 5-7 years (Standard)" ;
+    laby:normMean "4.5"^^xsd:decimal ;
+    laby:normSD   "2.7"^^xsd:decimal .
+
+laby:Norm_GI_Boys_5to7
+    a laby:NormativeThreshold ;
+    rdfs:label "General Index – Boys 5-7 years (Standard)" ;
+    laby:normMean "5.8"^^xsd:decimal ;
+    laby:normSD   "3.3"^^xsd:decimal .
+
+laby:Norm_GI_Girls_8to11
+    a laby:NormativeThreshold ;
+    rdfs:label "General Index – Girls 8-11 years (Standard)" ;
+    laby:normMean "4.3"^^xsd:decimal ;
+    laby:normSD   "3.1"^^xsd:decimal .
+
+laby:Norm_GI_Boys_8to11
+    a laby:NormativeThreshold ;
+    rdfs:label "General Index – Boys 8-11 years (Standard)" ;
+    laby:normMean "5.5"^^xsd:decimal ;
+    laby:normSD   "3.4"^^xsd:decimal .
+
+laby:Norm_GI_Girls_12
+    a laby:NormativeThreshold ;
+    rdfs:label "General Index – Girls 12 years (Standard)" ;
+    laby:normMean "2.9"^^xsd:decimal ;
+    laby:normSD   "2.2"^^xsd:decimal .
+
+laby:Norm_GI_Boys_12
+    a laby:NormativeThreshold ;
+    rdfs:label "General Index – Boys 12 years (Standard)" ;
+    laby:normMean "3.6"^^xsd:decimal ;
+    laby:normSD   "2.2"^^xsd:decimal .
+
+# Delay Aversion Index – Standard Version
+laby:Norm_DA_Girls_8to11
+    a laby:NormativeThreshold ;
+    rdfs:label "Delay Aversion Index – Girls 8-11 years (Standard)" ;
+    laby:normMean "1.2"^^xsd:decimal ;
+    laby:normSD   "1.3"^^xsd:decimal .
+
+laby:Norm_DA_Boys_8to11
+    a laby:NormativeThreshold ;
+    rdfs:label "Delay Aversion Index – Boys 8-11 years (Standard)" ;
+    laby:normMean "2.0"^^xsd:decimal ;
+    laby:normSD   "1.8"^^xsd:decimal .
+
+# Inhibition Index – Standard Version
+laby:Norm_Inhib_Girls_8to11
+    a laby:NormativeThreshold ;
+    rdfs:label "Inhibition Index – Girls 8-11 years (Standard)" ;
+    laby:normMean "1.3"^^xsd:decimal ;
+    laby:normSD   "1.0"^^xsd:decimal .
+
+laby:Norm_Inhib_Boys_8to11
+    a laby:NormativeThreshold ;
+    rdfs:label "Inhibition Index – Boys 8-11 years (Standard)" ;
+    laby:normMean "1.5"^^xsd:decimal ;
+    laby:normSD   "1.0"^^xsd:decimal .
+
+###############################################################################
+# ─────────────────────────────────────────────────────────────────────────────
+# SWRL RULES (expressed as annotations for reasoner integration)
+# ─────────────────────────────────────────────────────────────────────────────
+###############################################################################
+
+# Rule 1 – Impulsivity Profile
+# IF DelayAversionIndex isAboveNorm=true
+# THEN session leadsToProfile ImpulsivityProfile
+laby:Rule_Impulsivity
+    a owl:Axiom ;
+    rdfs:label "Rule: Impulsivity Profile" ;
+    rdfs:comment """
+        SWRL Rule R1:
+        TestSession(?s) ∧ hasDelayAversionIndex(?s, ?dai) ∧ isAboveNorm(?dai, true)
+        → leadsToProfile(?s, laby:ImpulsivityProfile)
+
+        Clinical meaning: Child cuts lines frequently relative to time spent.
+        Suggests delay aversion (Sonuga-Barke) or motor impulsivity.
+        Recommend: ADHD delay-aversion pathway evaluation.
+    """ .
+
+# Rule 2 – Planning Deficit Profile
+# IF GeneralErrorIndex isAboveNorm=true AND MD > norm_mean + 1SD
+# THEN session leadsToProfile PlanningDeficitProfile
+laby:Rule_PlanningDeficit
+    a owl:Axiom ;
+    rdfs:label "Rule: Planning Deficit Profile" ;
+    rdfs:comment """
+        SWRL Rule R2:
+        TestSession(?s) ∧ hasGeneralIndex(?s, ?gi) ∧ isAboveNorm(?gi, true)
+        ∧ totalMD(?s, ?md) ∧ swrlb:greaterThan(?md, norm_md_threshold)
+        → leadsToProfile(?s, laby:PlanningDeficitProfile)
+
+        Clinical meaning: Child enters many dead ends, indicating poor initial planning.
+        Maps to Barkley executive function deficit.
+        Recommend: Full executive function battery (WISC-IV, WCST, Tower of London).
+    """ .
+
+# Rule 3 – Inhibition Deficit Profile
+# IF InhibitionIndex isAboveNorm=true
+# THEN session leadsToProfile InhibitionDeficitProfile
+laby:Rule_InhibitionDeficit
+    a owl:Axiom ;
+    rdfs:label "Rule: Inhibition Deficit Profile" ;
+    rdfs:comment """
+        SWRL Rule R3:
+        TestSession(?s) ∧ hasInhibitionIndex(?s, ?ii) ∧ isAboveNorm(?ii, true)
+        → leadsToProfile(?s, laby:InhibitionDeficitProfile)
+
+        Clinical meaning: Child persists far into dead ends (large DP).
+        Suggests poor self-monitoring and inability to inhibit erroneous motor trace.
+        Recommend: Inhibition training protocol (Marquet-Doléac et al., 2006).
+    """ .
+
+# Rule 4 – Mixed Profile
+# IF ImpulsivityProfile AND (PlanningDeficitProfile OR InhibitionDeficitProfile)
+# THEN session leadsToProfile MixedProfile
+laby:Rule_MixedProfile
+    a owl:Axiom ;
+    rdfs:label "Rule: Mixed ADHD Profile" ;
+    rdfs:comment """
+        SWRL Rule R4:
+        TestSession(?s) ∧ leadsToProfile(?s, laby:ImpulsivityProfile)
+        ∧ leadsToProfile(?s, laby:InhibitionDeficitProfile)
+        → leadsToProfile(?s, laby:MixedProfile)
+
+        Clinical meaning: Both delay-aversion and inhibition pathways are implicated.
+        Suggests combined ADHD presentation.
+        Recommend: Full ADHD evaluation + psychomotor therapy.
+    """ .
+
+# Rule 5 – Normal Profile
+# IF all indices within norm
+# THEN session leadsToProfile NormalProfile
+laby:Rule_Normal
+    a owl:Axiom ;
+    rdfs:label "Rule: Normal Profile" ;
+    rdfs:comment """
+        SWRL Rule R5:
+        TestSession(?s)
+        ∧ hasGeneralIndex(?s, ?gi) ∧ isAboveNorm(?gi, false)
+        ∧ hasDelayAversionIndex(?s, ?dai) ∧ isAboveNorm(?dai, false)
+        ∧ hasInhibitionIndex(?s, ?ii) ∧ isAboveNorm(?ii, false)
+        → leadsToProfile(?s, laby:NormalProfile)
+
+        Clinical meaning: All scores within age-sex normative range.
+        No clinical concern. Recommend: Watch and wait; reassess if concerns arise.
+    """ .
+
+# Rule 6 – Motor Control Deficit (LC high, MD and DP normal)
+laby:Rule_MotorControl
+    a owl:Axiom ;
+    rdfs:label "Rule: Motor Control Deficit Profile" ;
+    rdfs:comment """
+        SWRL Rule R6:
+        TestSession(?s)
+        ∧ hasDelayAversionIndex(?s, ?dai) ∧ isAboveNorm(?dai, true)
+        ∧ hasInhibitionIndex(?s, ?ii) ∧ isAboveNorm(?ii, false)
+        ∧ totalMD(?s, ?md) ∧ swrlb:lessThanOrEqual(?md, norm_md_mean)
+        → leadsToProfile(?s, laby:MotorControlDeficitProfile)
+
+        Clinical meaning: Elevated LC without planning/inhibition deficit.
+        May indicate DCD (motor precision difficulty) rather than ADHD.
+        Recommend: Motor assessment (M-ABC, BHK).
+    """ .
+
+###############################################################################
+# ─────────────────────────────────────────────────────────────────────────────
+# EXAMPLE INDIVIDUAL (illustrative)
+# ─────────────────────────────────────────────────────────────────────────────
+###############################################################################
+
+laby:Child_001
+    a laby:Child ;
+    rdfs:label "Child_001" ;
+    laby:ageInMonths "108"^^xsd:integer ;   # 9 years
+    laby:hasSex laby:Male ;
+    laby:belongsToAgeGroup laby:OlderAgeGroup ;
+    laby:hasSession laby:Session_001 .
+
+laby:Session_001
+    a laby:TestSession ;
+    rdfs:label "Session_001" ;
+    laby:usesVersion laby:StandardVersion ;
+    laby:totalLC "45"^^xsd:integer ;
+    laby:totalMD "18"^^xsd:integer ;
+    laby:totalDP "95.0"^^xsd:decimal ;
+    laby:totalTT "420.0"^^xsd:decimal .
+
+laby:GI_001
+    a laby:GeneralErrorIndex ;
+    laby:generalIndexValue "9.14"^^xsd:decimal ;   # [(45+18+9.5)/420]*60
+    laby:isAboveNorm "true"^^xsd:boolean ;
+    laby:comparedToNorm laby:Norm_GI_Boys_8to11 .
+
+laby:DAI_001
+    a laby:DelayAversionIndex ;
+    laby:delayAversionIndexValue "6.43"^^xsd:decimal ;  # (45/420)*60
+    laby:isAboveNorm "true"^^xsd:boolean ;
+    laby:comparedToNorm laby:Norm_DA_Boys_8to11 .
+
+laby:II_001
+    a laby:InhibitionIndex ;
+    laby:inhibitionIndexValue "1.36"^^xsd:decimal ;   # (9.5/420)*60
+    laby:isAboveNorm "false"^^xsd:boolean ;
+    laby:comparedToNorm laby:Norm_Inhib_Boys_8to11 .
+
+laby:Session_001
+    laby:hasGeneralIndex laby:GI_001 ;
+    laby:hasDelayAversionIndex laby:DAI_001 ;
+    laby:hasInhibitionIndex laby:II_001 ;
+    laby:leadsToProfile laby:ImpulsivityProfile .
+
+###############################################################################
+# END OF ONTOLOGY
+###############################################################################
